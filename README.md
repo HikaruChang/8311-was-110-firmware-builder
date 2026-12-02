@@ -12,6 +12,13 @@
 
 版本号沿用 xiao-k233 的 `<上游版本>-CN<n>` 格式，tag 不带 `v`。上游 djGrrr 目前最新是 2.8.3，有新版本时这里跟进，并从 CN1 重新编号。
 
+### 2.8.3-CN6
+
+基于 2.8.3-CN5。
+
+- **修复 omcid 日志刷屏**（[#1](https://github.com/HikaruChang/8311-was-110-firmware-builder/issues/1)）：OLT 请求 omcid 不支持的操作时，omcid 每次都会记一条错误。有的 OLT 每个 15 分钟的 PM 周期都会请求一次，例如对厂商私有的 ME 65403 发 Get Current Data（action 28），syslog 里就每 15 分钟多一条 `Unsupported action 28 for Managed Entity class id = 65403`。现在 `8311-omcid-supervise.sh` 让 omcid 的 stdout 先经过一个过滤器：`Unsupported action … for Managed Entity class id = …` 和 `Managed Entity class id = … not supported` 这两类消息，同一条在 omcid 每次启动后只记第一次，行尾注明 `(repeats not logged until omcid restarts)`；其他输出照常记录，stderr 不经过过滤器。
+  - omcid 被 SIGPIPE 杀死（例如过滤器意外退出后）也按崩溃处理，走 2.8.3-CN5 的崩溃重启流程，不交给 procd 原地拉起。
+
 ### 2.8.3-CN5
 
 基于 2.8.3-CN4。
